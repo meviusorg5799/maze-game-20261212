@@ -311,7 +311,9 @@ function stageDemo(name) {
   if (name === 'title') { startLevel(0); s.screen = 'title'; return; }
   const levelIndex = name === 'hard' || name === 'victory' ? 4 : 2;
   startLevel(levelIndex);
-  const seedsToTake = name === 'cover' ? 2 : 3;
+  // Cover shows the payoff moment: all three sun-seeds lit, gate open,
+  // bearer mid-run for the EXIT. Hard shows the hunt one seed short.
+  const seedsToTake = name === 'hard' ? 2 : 3;
   let route = [];
   let from = { ...s.maze.start };
   for (let i = 0; i < seedsToTake; i++) {
@@ -323,8 +325,8 @@ function stageDemo(name) {
   s.seedsHeld = seedsToTake;
   s.totalSeeds = seedsToTake;
   const toGate = findPath(s.maze, from, s.maze.exit) || [];
-  const walked = route.concat(toGate.slice(0, Math.floor(toGate.length * (name === 'cover' ? 0.45 : 0.62))));
-  for (const c of walked) revealAround(c.x, c.y, 3.0);
+  const walked = route.concat(toGate.slice(0, Math.floor(toGate.length * (name === 'cover' ? 0.5 : 0.62))));
+  for (const c of walked) revealAround(c.x, c.y, name === 'cover' ? 3.5 : 3.2);
   walked.forEach((c, i) => { if (i > 0 && i % 13 === 0) s.chalkMarks.add(key(c.x, c.y)); });
   s.chalk = s.level.chalk - s.chalkMarks.size;
   const pos = walked[walked.length - 1] || s.maze.start;
@@ -338,9 +340,9 @@ function stageDemo(name) {
   s.time = name === 'cover' ? 107 : 214;
   s.oil = name === 'cover' ? 63 : 41;
   s.score = seedsToTake * 150 + 80;
-  s.message = name === 'cover'
-    ? 'Two sun-seeds lit. One more wakes the gate…'
-    : 'Gate open! Thorns behind you — run!';
+  s.message = name === 'hard'
+    ? 'One sun-seed left in the deep rows…'
+    : 'Gate open! Run for the EXIT glow!';
   updateGateSteps();
   if (name === 'victory') {
     s.totalTime = 612; s.totalSteps = 1047; s.totalSeeds = 15;

@@ -4,10 +4,12 @@
 [![rank](https://make.fun/badge/best-maze-game-20261212-1200/meviusorg5799/maze-game-20261212/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200)
 [![reward](https://make.fun/badge/best-maze-game-20261212-1200/meviusorg5799/maze-game-20261212/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200)
 
-A lantern maze game. You carry a lantern through five hedge-gardens at dusk.
-Gather **3 sun-seeds** to wake the glowing gate, then escape through it
-before your lantern oil runs out. The map fills in permanently as you walk —
-what you have explored stays lit, and the side-panel map grows with you.
+A poster-bright lantern maze game: deep indigo night, a coral hedge, cream
+gravel paths and a cyan lantern-bearer. Gather **3 sun-seeds** to wake the
+glowing EXIT gate — beacon beam, big EXIT pill and all — then escape through
+it before your lantern oil runs out. The map fills in permanently as you
+walk: explored corridors turn cream-and-coral over the violet silhouette of
+the unexplored maze, in the garden and on the side-panel map alike.
 
 ## How to play
 
@@ -24,14 +26,18 @@ static server). No network, no build step.
 
 - 5 seeded procedural mazes (17×11 up to 33×19), braided with more loops,
   thorn beds and puddles as the gardens deepen
-- A complete run in every screenshot: visible maze, chained glowing gate
-  that unlocks, a map that fills as you go, timer and step counter always up
+- A complete run in every screenshot: big readable maze, objective banner
+  ("GATE OPEN — RUN TO THE EXIT"), chained-or-glowing EXIT gate with a
+  beacon beam, a map that fills as you go, and a big-type HUD with timer,
+  steps, score, sun-seeds and oil always up
+- Explored-vs-unexplored contrast you can read at thumbnail size: cream
+  paths and coral hedge where you have walked, violet silhouette where not
 - Lantern oil that drains as you explore; oil flasks refill it, thorn beds
   (−7 oil) and puddles (slow going) punish wrong turns
-- Sun-seed hunt spread across each garden, gate compass with step estimate,
+- Sun-seed hunt spread across each garden, EXIT compass with step estimate,
   chalk marks, dash, score and 1–3 star ratings per garden
-- Title screen with instructions and level select, pause, level-complete
-  and final victory screens with total time / steps / score
+- Title screen with sunburst art, instructions and level select, pause,
+  level-complete and final victory screens with total time / steps / score
 - Generated WebAudio sound (no audio files), smooth animated movement,
   original art and names throughout
 
@@ -39,9 +45,9 @@ static server). No network, no build step.
 
 - `game/index.html` — the page; `game/src/` splits the game by job:
   `main.js` (state and rules), `maze-gen.js` (seeded mazes and pathfinding),
-  `render.js` (maze, gate, screens), `hud.js` (top bar, filling map, buttons),
-  `input.js` (keyboard and mouse), `audio.js` (generated sound),
-  `levels.js` (the five gardens)
+  `render.js` (poster-palette maze, gate beacon, screens), `hud.js`
+  (big-type top bar, filling map, buttons), `input.js` (keyboard and mouse),
+  `audio.js` (generated sound), `levels.js` (the five gardens)
 - `main.ts` — copies `game/` + `screenshots/` to the output directory and
   writes `dossier.json` via `vendor/makefun-game.ts`
 - `screenshots/` — real renders of the game

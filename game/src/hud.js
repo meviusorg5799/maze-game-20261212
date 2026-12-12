@@ -1,7 +1,9 @@
-// hud.js — Lanternwick's frame: the always-visible top bar (level, timer,
-// step counter, sun-seeds, lantern oil, chalk, score) and the side panel
-// whose map fills in permanently as you walk, plus the gate compass, the
-// legend, and the clickable on-screen buttons (shared with input.js).
+// hud.js — Lanternwick's frame in the poster palette: a big-type top bar
+// (level, timer, step counter, sun-seeds, lantern oil, score) and the side
+// panel whose map fills in permanently as you walk — explored corridors in
+// cream and coral over a faint violet silhouette of the whole maze — plus
+// the gate compass, the legend, and the clickable on-screen buttons
+// (shared with input.js).
 
 import { key } from './maze-gen.js';
 import { SEEDS_TO_UNLOCK } from './levels.js';
@@ -40,7 +42,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 export { roundRect };
 
-function label(ctx, text, x, y, size = 13, color = '#9fd8c9', align = 'left', weight = '600') {
+function label(ctx, text, x, y, size = 13, color = '#a5b4fc', align = 'left', weight = '600') {
   ctx.fillStyle = color;
   ctx.font = `${weight} ${size}px system-ui, sans-serif`;
   ctx.textAlign = align;
@@ -49,150 +51,156 @@ function label(ctx, text, x, y, size = 13, color = '#9fd8c9', align = 'left', we
 }
 
 export function drawTopHud(ctx, s) {
-  ctx.fillStyle = '#0a262e';
+  ctx.fillStyle = '#1e0f45';
   ctx.fillRect(0, 0, VIEW.w, 62);
-  ctx.fillStyle = '#ffb84d';
-  ctx.fillRect(0, 62, VIEW.w, 3);
+  ctx.fillStyle = '#ff6b4a';
+  ctx.fillRect(0, 62, VIEW.w, 4);
 
-  label(ctx, '🏮 LANTERNWICK', 22, 32, 20, '#ffd98a', 'left', '800');
-  label(ctx, `LEVEL ${s.levelIndex + 1}/5 · ${s.level.name}`, 252, 32, 15, '#e8fff6', 'left', '700');
+  label(ctx, '🏮 LANTERNWICK', 20, 32, 23, '#ffe3a1', 'left', '800');
+  label(ctx, `LEVEL ${s.levelIndex + 1}/5 · ${s.level.name}`, 244, 32, 16.5, '#ffffff', 'left', '700');
 
-  // Timed + counted run, always on screen.
-  label(ctx, '⏱ TIME', 620, 18, 11, '#9fd8c9');
-  label(ctx, fmtTime(s.time), 620, 42, 22, '#ffffff', 'left', '800');
-  label(ctx, '👣 STEPS', 716, 18, 11, '#9fd8c9');
-  label(ctx, String(s.steps), 716, 42, 22, '#ffffff', 'left', '800');
-  label(ctx, '★ SCORE', 806, 18, 11, '#9fd8c9');
-  label(ctx, String(s.score), 806, 42, 22, '#ffd98a', 'left', '800');
+  // Timed + counted run, always on screen, big enough for a thumbnail.
+  label(ctx, '⏱ TIME', 612, 17, 12, '#a5b4fc', 'left', '700');
+  label(ctx, fmtTime(s.time), 612, 43, 27, '#ffffff', 'left', '800');
+  label(ctx, '👣 STEPS', 708, 17, 12, '#a5b4fc', 'left', '700');
+  label(ctx, String(s.steps), 708, 43, 27, '#ffffff', 'left', '800');
+  label(ctx, '★ SCORE', 798, 17, 12, '#a5b4fc', 'left', '700');
+  label(ctx, String(s.score), 798, 43, 27, '#ffd166', 'left', '800');
 
-  // Sun-seeds: three sockets that light up; the gate needs all three.
-  label(ctx, '☀ SUN-SEEDS', 902, 18, 11, '#9fd8c9');
+  // Sun-seeds: three big sockets that light up; the gate needs all three.
+  label(ctx, '★ SUN-SEEDS', 888, 17, 12, '#a5b4fc', 'left', '700');
   for (let i = 0; i < SEEDS_TO_UNLOCK; i++) {
-    const cx = 920 + i * 34, cy = 42;
-    ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+    const cx = 906 + i * 38, cy = 43;
+    ctx.beginPath(); ctx.arc(cx, cy, 14.5, 0, Math.PI * 2);
     if (i < s.seedsHeld) {
-      ctx.fillStyle = '#ffcf4d'; ctx.fill();
-      ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 2; ctx.stroke();
-      label(ctx, '☀', cx, cy + 1, 14, '#7a4b00', 'center', '800');
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+      label(ctx, '★', cx, cy + 1, 16, '#7c2d12', 'center', '800');
     } else {
-      ctx.fillStyle = '#123a42'; ctx.fill();
-      ctx.strokeStyle = '#3f7d74'; ctx.lineWidth = 2; ctx.stroke();
-      label(ctx, '·', cx, cy, 16, '#3f7d74', 'center', '800');
+      ctx.fillStyle = '#2b1b63'; ctx.fill();
+      ctx.strokeStyle = '#7c6cf0'; ctx.lineWidth = 2.5; ctx.stroke();
+      label(ctx, '·', cx, cy, 18, '#7c6cf0', 'center', '800');
     }
   }
 
-  // Lantern oil meter.
-  label(ctx, '🛢 OIL', 1046, 18, 11, s.oil < 25 ? '#ff9d7a' : '#9fd8c9');
-  roundRect(ctx, 1046, 30, 150, 18, 9);
-  ctx.fillStyle = '#123a42'; ctx.fill();
+  // Lantern oil meter, thick and labelled with its percentage.
+  label(ctx, '🛢 OIL', 1036, 17, 12, s.oil < 25 ? '#ff9d7a' : '#a5b4fc', 'left', '700');
+  roundRect(ctx, 1036, 29, 142, 21, 10);
+  ctx.fillStyle = '#2b1b63'; ctx.fill();
+  ctx.strokeStyle = '#7c6cf0'; ctx.lineWidth = 1.5; ctx.stroke();
   const frac = Math.max(0, Math.min(1, s.oil / 100));
   if (frac > 0) {
-    roundRect(ctx, 1048, 32, 146 * frac, 14, 7);
-    ctx.fillStyle = s.oil < 25 ? '#ff7a4d' : '#ffb84d';
+    roundRect(ctx, 1038, 31, 138 * frac, 17, 8);
+    ctx.fillStyle = s.oil < 25 ? '#ff2e88' : '#ffb84d';
     ctx.fill();
   }
-  label(ctx, `${Math.ceil(s.oil)}%`, 1210, 40, 15, '#ffffff', 'left', '800');
+  label(ctx, `${Math.ceil(s.oil)}%`, 1186, 41, 17, '#ffffff', 'left', '800');
 }
 
 export function drawPanel(ctx, s) {
   roundRect(ctx, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 14);
-  ctx.fillStyle = '#0a262e'; ctx.fill();
-  ctx.strokeStyle = '#1e4d55'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#1e0f45'; ctx.fill();
+  ctx.strokeStyle = '#5546b8'; ctx.lineWidth = 2.5; ctx.stroke();
 
-  label(ctx, '◆ MAP — FILLS AS YOU WALK', PANEL.x + 16, PANEL.y + 20, 14, '#ffd98a', 'left', '800');
+  label(ctx, '◆ MAP — FILLS AS YOU WALK', PANEL.x + 16, PANEL.y + 21, 15.5, '#ffe3a1', 'left', '800');
   const pct = Math.round((s.exploredCount / s.corridorCount) * 100);
-  label(ctx, `explored ${pct}%`, PANEL.x + PANEL.w - 16, PANEL.y + 20, 12.5, '#7fb5a6', 'right', '700');
+  label(ctx, `${pct}%`, PANEL.x + PANEL.w - 16, PANEL.y + 21, 17, '#22d3ee', 'right', '800');
   drawMinimap(ctx, s);
 
-  const oy = PANEL.y + 222;
+  const oy = PANEL.y + 226;
   const gateOpen = s.seedsHeld >= SEEDS_TO_UNLOCK;
-  label(ctx, gateOpen ? '🔓 GATE OPEN — RUN FOR THE GLOW!' : `🔒 GATE LOCKED — ${SEEDS_TO_UNLOCK - s.seedsHeld} SUN-SEED${SEEDS_TO_UNLOCK - s.seedsHeld === 1 ? '' : 'S'} TO FIND`,
-    PANEL.x + 16, oy, 14.5, gateOpen ? '#a7f36b' : '#ffd98a', 'left', '800');
-  label(ctx, s.message || s.level.blurb, PANEL.x + 16, oy + 23, 13, '#cfeee4');
+  const left = SEEDS_TO_UNLOCK - s.seedsHeld;
+  label(ctx, gateOpen ? '★ GATE OPEN — RUN TO EXIT!' : `🔒 GATE LOCKED · ${left} SEED${left === 1 ? '' : 'S'} TO GO`,
+    PANEL.x + 16, oy, 16.5, gateOpen ? '#4ade80' : '#ffd166', 'left', '800');
+  label(ctx, s.message || s.level.blurb, PANEL.x + 16, oy + 25, 14.5, '#e0e7ff');
 
-  drawCompass(ctx, s, PANEL.x + 44, oy + 66);
-  label(ctx, 'GATE COMPASS', PANEL.x + 84, oy + 50, 11, '#9fd8c9');
-  label(ctx, s.gateSteps == null ? '— steps' : `≈ ${s.gateSteps} steps`, PANEL.x + 84, oy + 71, 17, '#ffffff', 'left', '800');
-  label(ctx, `✕ chalk left: ${s.chalk}`, PANEL.x + 84, oy + 94, 14, '#cfeee4');
+  drawCompass(ctx, s, PANEL.x + 46, oy + 68);
+  label(ctx, 'EXIT COMPASS', PANEL.x + 88, oy + 50, 12, '#a5b4fc', 'left', '700');
+  label(ctx, s.gateSteps == null ? '— steps' : `≈ ${s.gateSteps} steps to EXIT`, PANEL.x + 88, oy + 73, 19, '#ffffff', 'left', '800');
+  label(ctx, `✕ chalk left: ${s.chalk}`, PANEL.x + 88, oy + 97, 15, '#e0e7ff');
 
   // Legend, so every screenshot explains itself.
-  const ly = oy + 120;
+  const ly = oy + 114;
   const items = [
-    ['#ffcf4d', '☀ sun-seed'], ['#7ee787', '★ glowing gate'],
-    ['#e5484d', '✿ thorn bed −oil'], ['#4da3ff', '💧 puddle slows'],
+    ['#fbbf24', '★ sun-seed'], ['#4ade80', '★ EXIT gate'],
+    ['#ff2e88', '✿ thorn bed −oil'], ['#22d3ee', '💧 puddle slows'],
     ['#ffb84d', '🛢 oil flask +oil'], ['#ffffff', '✕ your chalk mark'],
   ];
   items.forEach(([color, text], i) => {
     const x = PANEL.x + 16 + (i % 2) * 164;
     const y = ly + Math.floor(i / 2) * 20;
     ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x + 6, y, 6, 0, Math.PI * 2); ctx.fill();
-    label(ctx, text, x + 18, y, 13, '#cfeee4');
+    ctx.beginPath(); ctx.arc(x + 7, y, 7, 0, Math.PI * 2); ctx.fill();
+    label(ctx, text, x + 20, y, 14.5, '#e0e7ff');
   });
 
   for (const b of BUTTONS) {
     const active = (b.id === 'mute' && s.muted) || (b.id === 'pause' && s.screen === 'paused');
     roundRect(ctx, b.x, b.y, b.w, b.h, 9);
-    ctx.fillStyle = active ? '#7a4b00' : '#14424d'; ctx.fill();
-    ctx.strokeStyle = '#2e6b66'; ctx.lineWidth = 1.5; ctx.stroke();
-    label(ctx, b.id === 'mute' && s.muted ? '✕ Muted' : b.label, b.x + b.w / 2, b.y + b.h / 2 + 1, b.w > 60 ? 14.5 : 18, '#e8fff6', 'center', '700');
+    ctx.fillStyle = active ? '#d63c2a' : '#2b1b63'; ctx.fill();
+    ctx.strokeStyle = '#7c6cf0'; ctx.lineWidth = 1.8; ctx.stroke();
+    label(ctx, b.id === 'mute' && s.muted ? '✕ Muted' : b.label, b.x + b.w / 2, b.y + b.h / 2 + 1, b.w > 60 ? 15 : 19, '#ffffff', 'center', '700');
   }
-  label(ctx, 'Arrows/WASD move · click a corridor to walk', PANEL.x + PANEL.w / 2, 660, 12.5, '#7fb5a6', 'center');
-  label(ctx, 'C chalk · Shift dash · P pause · R restart · M mute', PANEL.x + PANEL.w / 2, 680, 12.5, '#7fb5a6', 'center');
+  label(ctx, 'Arrows/WASD move · click a corridor to walk', PANEL.x + PANEL.w / 2, 662, 13, '#a5b4fc', 'center');
+  label(ctx, 'C chalk · Shift dash · P pause · R restart · M mute', PANEL.x + PANEL.w / 2, 682, 13, '#a5b4fc', 'center');
 }
 
 function drawMinimap(ctx, s) {
-  const box = { x: PANEL.x + 16, y: PANEL.y + 36, w: PANEL.w - 32, h: 168 };
+  const box = { x: PANEL.x + 16, y: PANEL.y + 38, w: PANEL.w - 32, h: 168 };
   roundRect(ctx, box.x - 4, box.y - 4, box.w + 8, box.h + 8, 10);
-  ctx.fillStyle = '#06181d'; ctx.fill();
-  ctx.strokeStyle = '#1e4d55'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#150a33'; ctx.fill();
+  ctx.strokeStyle = '#5546b8'; ctx.lineWidth = 1.8; ctx.stroke();
 
   const { cols, rows } = s.maze;
   const cell = Math.min(box.w / cols, box.h / rows);
   const ox = box.x + (box.w - cell * cols) / 2;
   const oy = box.y + (box.h - cell * rows) / 2;
 
-  // Only explored corridors appear: the map literally fills as you go.
+  // The whole maze is a faint violet silhouette; everywhere you have walked
+  // fills in cream-and-coral, so the explored share reads at a glance.
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
-      if (!s.explored.has(key(x, y))) continue;
-      ctx.fillStyle = s.maze.grid[y][x] === 1 ? '#1d5c4d' : '#c9a86a';
+      const seen = s.explored.has(key(x, y));
+      const wall = s.maze.grid[y][x] === 1;
+      ctx.fillStyle = seen ? (wall ? '#d63c2a' : '#ffe3a1') : (wall ? '#241052' : '#3d348b');
       ctx.fillRect(ox + x * cell, oy + y * cell, Math.ceil(cell), Math.ceil(cell));
     }
   }
   for (const k of s.chalkMarks) {
     const [x, y] = k.split(',').map(Number);
-    label(ctx, '✕', ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, Math.max(9, cell), '#ffffff', 'center', '800');
+    label(ctx, '✕', ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, Math.max(10, cell), '#150a33', 'center', '800');
   }
   for (const seed of s.maze.seeds) {
     if (seed.taken || !s.explored.has(key(seed.x, seed.y))) continue;
-    ctx.fillStyle = '#ffcf4d';
-    ctx.beginPath(); ctx.arc(ox + (seed.x + 0.5) * cell, oy + (seed.y + 0.5) * cell, Math.max(3, cell * 0.32), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(ox + (seed.x + 0.5) * cell, oy + (seed.y + 0.5) * cell, Math.max(4, cell * 0.38), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
   }
   const e = s.maze.exit;
   if (s.explored.has(key(e.x, e.y)) || s.seedsHeld >= SEEDS_TO_UNLOCK) {
-    ctx.fillStyle = '#7ee787';
-    ctx.beginPath(); ctx.arc(ox + (e.x + 0.5) * cell, oy + (e.y + 0.5) * cell, Math.max(4, cell * 0.42), 0, Math.PI * 2); ctx.fill();
-    label(ctx, '★', ox + (e.x + 0.5) * cell, oy + (e.y + 0.5) * cell + 1, Math.max(9, cell * 0.9), '#0a3d1e', 'center', '800');
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath(); ctx.arc(ox + (e.x + 0.5) * cell, oy + (e.y + 0.5) * cell, Math.max(6, cell * 0.55), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    label(ctx, '★', ox + (e.x + 0.5) * cell, oy + (e.y + 0.5) * cell + 1, Math.max(11, cell * 1.0), '#052e16', 'center', '800');
   }
-  // Player dot with a white ring.
-  ctx.fillStyle = '#ffb84d';
-  ctx.beginPath(); ctx.arc(ox + (s.px + 0.5) * cell, oy + (s.py + 0.5) * cell, Math.max(3.5, cell * 0.36), 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+  // Player dot: cyan with a white ring, matching the bearer in the maze.
+  ctx.fillStyle = '#22d3ee';
+  ctx.beginPath(); ctx.arc(ox + (s.px + 0.5) * cell, oy + (s.py + 0.5) * cell, Math.max(5, cell * 0.45), 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
 }
 
 function drawCompass(ctx, s, cx, cy) {
-  ctx.beginPath(); ctx.arc(cx, cy, 27, 0, Math.PI * 2);
-  ctx.fillStyle = '#06181d'; ctx.fill();
-  ctx.strokeStyle = '#2e6b66'; ctx.lineWidth = 2; ctx.stroke();
-  label(ctx, 'N', cx, cy - 19, 10, '#7fb5a6', 'center', '800');
+  ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+  ctx.fillStyle = '#150a33'; ctx.fill();
+  ctx.strokeStyle = '#7c6cf0'; ctx.lineWidth = 2.2; ctx.stroke();
+  label(ctx, 'N', cx, cy - 21, 11, '#a5b4fc', 'center', '800');
   const angle = Math.atan2(s.maze.exit.y - s.py, s.maze.exit.x - s.px);
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(angle);
-  ctx.fillStyle = s.seedsHeld >= SEEDS_TO_UNLOCK ? '#7ee787' : '#ffcf4d';
+  ctx.fillStyle = s.seedsHeld >= SEEDS_TO_UNLOCK ? '#4ade80' : '#fbbf24';
   ctx.beginPath();
-  ctx.moveTo(19, 0); ctx.lineTo(-9, -8); ctx.lineTo(-4, 0); ctx.lineTo(-9, 8);
+  ctx.moveTo(21, 0); ctx.lineTo(-10, -9); ctx.lineTo(-4, 0); ctx.lineTo(-10, 9);
   ctx.closePath(); ctx.fill();
   ctx.restore();
 }
